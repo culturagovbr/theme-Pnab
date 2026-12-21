@@ -21,6 +21,10 @@ $this->import('
         <button class="button button--sm button--text" @click="regravar">{{ translateMessage('tentar_novamente') }}</button>
     </mc-alert>
 
+    <mc-alert v-if="isRecusasAlemDoTeto" type="warning">
+        <p>{{ translateMessage('recusas_alem_do_teto') }}</p>
+    </mc-alert>
+
     <mc-alert v-if="erro" type="danger">
         <p>{{ erro }}</p>
         <button class="button button--sm button--text" @click="carregarColunas">{{ translateMessage('tentar_novamente') }}</button>

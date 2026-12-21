@@ -42,6 +42,7 @@ app.component('opportunity-beneficiarios-grade', {
             celulasPorId: {},
             pendenciasPorId: {},
             recusasPorId: {},
+            isRecusasAlemDoTeto: false,
             editando: null,
             selecionados: [],
             editadas: {},
@@ -140,6 +141,7 @@ app.component('opportunity-beneficiarios-grade', {
 
                 this.colunas = body.colunas ?? [];
                 this.faseFinal = body.faseFinal ?? null;
+                this.isRecusasAlemDoTeto = body.recusasAlemDoTeto ?? false;
                 // GTE no lugar de EQ porque só os operadores de intervalo escapam da lista de filtros removíveis,
                 // e a condição de contemplada é da tela, não um filtro que o gestor possa tirar. 10 é o maior status.
                 this.query = { '@opportunity': this.faseFinal, status: 'GTE(10)' };

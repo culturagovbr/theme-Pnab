@@ -20,4 +20,5 @@ return [
     'salvo' => i::__('Salvo'),
     'nao_gravado' => i::__('Não gravado'),
     'recusada_pelo_cultbr' => i::__('Recusado pelo CultBR: :motivo'),
+    'recusas_alem_do_teto' => i::__('O CultBR recusou mais células do que a grade marca. Corrija as marcadas e envie de novo para ver as demais.'),
 ];
