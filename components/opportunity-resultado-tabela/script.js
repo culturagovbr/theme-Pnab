@@ -19,6 +19,13 @@ app.component('opportunity-resultado-tabela', {
         },
     },
 
+    data() {
+        return {
+            rascunho: {},
+            editando: null,
+        };
+    },
+
     computed: {
         config() {
             return this.questao.config ?? {};
@@ -26,6 +33,10 @@ app.component('opportunity-resultado-tabela', {
 
         isSimples() {
             return Boolean(this.config.tabela);
+        },
+
+        isViaModal() {
+            return this.isSimples && this.config.tabela.formaDePreenchimento === 'via_modal';
         },
 
         /** A comissão espelha os avaliadores do edital: só o vínculo é do gestor. */
@@ -68,6 +79,10 @@ app.component('opportunity-resultado-tabela', {
             return this.permite(acoes, ['adicionar', 'create']);
         },
 
+        podeEditar() {
+            return this.isViaModal && this.permite(this.config.tabela.acoesPermitidas, ['editar']);
+        },
+
         podeRemover() {
             if (this.isComissao) {
                 return false;
@@ -88,7 +103,7 @@ app.component('opportunity-resultado-tabela', {
 
         /** O mínimo de linhas já aparece em branco para preencher. */
         linhasExibidas() {
-            if (this.isComissao) {
+            if (this.isComissao || this.isViaModal) {
                 return this.linhas;
             }
 
@@ -99,6 +114,10 @@ app.component('opportunity-resultado-tabela', {
             const emBranco = Math.max(0, this.minLinhas - this.linhas.length);
 
             return [...this.linhas, ...Array.from({ length: emBranco }, () => ({}))];
+        },
+
+        tituloDoModal() {
+            return this.editando === null ? this.rotuloAdicionar : this.translateMessage('editar_linha');
         },
 
         rodape() {
@@ -219,8 +238,9 @@ app.component('opportunity-resultado-tabela', {
             return coluna.somenteLeitura || (this.isComissao && coluna.id !== 'vinculo');
         },
 
+        /** Na tabela preenchida pelo modal, a linha só mostra os valores. */
         isEditavelNaLinha(coluna, indice) {
-            return !coluna.formula && !this.isFixa(coluna) && !(coluna.id in (this.linhasFixas[indice] ?? {}));
+            return !this.isViaModal && !coluna.formula && !this.isFixa(coluna) && !(coluna.id in (this.linhasFixas[indice] ?? {}));
         },
 
         exibicao(coluna, linha) {
@@ -238,9 +258,30 @@ app.component('opportunity-resultado-tabela', {
         },
 
         adicionar() {
+            if (this.isViaModal) {
+                this.abrirModal(null);
+                return;
+            }
+
             this.$emit('definir', [...this.linhasExibidas, {}]);
         },
 
+        abrirModal(indice) {
+            this.editando = indice;
+            this.rascunho = indice === null ? {} : { ...this.linhas[indice] };
+            this.$refs.modal.open();
+        },
+
+        definirNoRascunho(coluna, valor) {
+            this.rascunho = { ...this.rascunho, [coluna.id]: valor };
+        },
+
+        confirmarRascunho(modal) {
+            const linhas = [...this.linhas];
+            linhas.splice(this.editando ?? linhas.length, this.editando === null ? 0 : 1, { ...this.rascunho });
+            this.$emit('definir', linhas);
+            modal.close();
+        },
 
         remover(indice) {
             this.$emit('definir', this.linhasExibidas.filter((_, i) => i !== indice));
