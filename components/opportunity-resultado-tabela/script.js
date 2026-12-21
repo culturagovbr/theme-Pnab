@@ -17,10 +17,6 @@ app.component('opportunity-resultado-tabela', {
             type: Array,
             default: () => [],
         },
-        somenteLeitura: {
-            type: Boolean,
-            default: false,
-        },
     },
 
     computed: {
@@ -49,13 +45,13 @@ app.component('opportunity-resultado-tabela', {
         podeAdicionar() {
             const acoes = this.isSimples ? this.config.tabela.acoesPermitidas : this.config.actions;
 
-            return !this.somenteLeitura && this.permite(acoes, ['adicionar', 'create']);
+            return this.permite(acoes, ['adicionar', 'create']);
         },
 
         podeRemover() {
             const acoes = this.isSimples ? this.config.tabela.acoesPermitidas : this.config.actions;
 
-            return !this.somenteLeitura && this.permite(acoes, ['excluir', 'delete']);
+            return this.permite(acoes, ['excluir', 'delete']);
         },
 
         isNoLimite() {
@@ -68,10 +64,6 @@ app.component('opportunity-resultado-tabela', {
 
         /** O mínimo de linhas já aparece em branco para preencher. */
         linhasExibidas() {
-            if (this.somenteLeitura) {
-                return this.linhas;
-            }
-
             const emBranco = Math.max(0, this.minLinhas - this.linhas.length);
 
             return [...this.linhas, ...Array.from({ length: emBranco }, () => ({}))];
@@ -184,7 +176,7 @@ app.component('opportunity-resultado-tabela', {
         },
 
         isFixa(coluna) {
-            return this.somenteLeitura || coluna.somenteLeitura;
+            return coluna.somenteLeitura;
         },
 
         campo(coluna) {

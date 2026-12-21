@@ -11,7 +11,7 @@ $this->import('
     mc-currency-input
 ');
 ?>
-<div class="resultado-formulario__tabela" :class="{ 'resultado-formulario__tabela--auto': somenteLeitura }">
+<div class="resultado-formulario__tabela">
     <table>
         <thead>
             <tr>
