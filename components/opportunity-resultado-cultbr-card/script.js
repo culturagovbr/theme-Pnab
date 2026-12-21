@@ -106,6 +106,7 @@ app.component('opportunity-resultado-cultbr-card', {
             errosFormulario: {},
             isSaving: false,
             isEnviando: false,
+            pendentesNoPedido: 0,
             salvoEm: null,
             pendingSave: null,
             falhaAoSalvar: null,
@@ -207,6 +208,12 @@ app.component('opportunity-resultado-cultbr-card', {
         /** Recusa ou pendência de linha se resolve na lista de beneficiários. */
         temRecusaDeLinha() {
             return this.ultimoEnvio.recusas.some((recusa) => recusa.tipo === 'linha');
+        },
+
+        pendentesNoPedidoTexto() {
+            const total = this.pendentesNoPedido;
+
+            return this.translateMessage(total === 1 ? 'pendentes_um' : 'pendentes_varios', { total });
         },
 
         pendentesTexto() {
@@ -348,6 +355,7 @@ app.component('opportunity-resultado-cultbr-card', {
             }
 
             this.isEnviando = true;
+            this.pendentesNoPedido = 0;
 
             try {
                 const url = this.api.createUrl('resultadoEnviar', {});
@@ -358,6 +366,7 @@ app.component('opportunity-resultado-cultbr-card', {
                     const motivo = body?.data?.message ?? (typeof body?.data === 'string' ? body.data : null);
                     this.pendencias = body?.data?.pendencias ?? this.pendencias;
                     this.bloqueios = body?.data?.bloqueios ?? this.bloqueios;
+                    this.pendentesNoPedido = body?.data?.totalPendentes ?? 0;
                     this.messages.error(motivo ?? this.translateMessage('erro_enviar'));
                     await this.relerSituacao();
                     return;

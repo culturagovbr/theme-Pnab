@@ -96,6 +96,11 @@ $this->import('
             <button class="button button--sm button--text" :disabled="isSaving" @click="tentarSalvarDeNovo">{{ translateMessage('tentar_novamente') }}</button>
         </mc-alert>
 
+        <mc-alert v-if="!travado && pendentesNoPedido" type="danger" class="resultado-cultbr-card__pendentes">
+            <p>{{ translateMessage('nada_agendado') }} {{ pendentesNoPedidoTexto }}</p>
+            <mc-link :entity="entity" route="resultadoBeneficiarios" target="_blank" rel="noopener">{{ translateMessage('abrir_lista') }}</mc-link>
+        </mc-alert>
+
         <div v-if="!travado" class="resultado-cultbr-card__envio">
             <button class="button button--primary" :class="{ disabled: !podeEnviar }" :disabled="!podeEnviar" :aria-busy="isEnviando || isEnvioEmAndamento" @click="enviar">
                 {{ rotuloDoEnvio }}
