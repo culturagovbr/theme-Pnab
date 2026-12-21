@@ -89,6 +89,7 @@ app.component('opportunity-resultado-cultbr-card', {
             respostas: {},
             respostasAutomaticas: {},
             questoesSemFonte: [],
+            dispensadas: [],
             envioHabilitado: false,
             pendencias: [],
             bloqueios: [],
@@ -260,6 +261,7 @@ app.component('opportunity-resultado-cultbr-card', {
             this.respostas = body.respostas ?? {};
             this.respostasAutomaticas = body.respostasAutomaticas ?? {};
             this.questoesSemFonte = body.questoesSemFonte ?? [];
+            this.dispensadas = body.dispensadas ?? [];
             this.isFormularioAtualizado = this.isFormularioAtualizado || Boolean(body.versaoAlterada);
             this.aplicarSituacao(body);
         },

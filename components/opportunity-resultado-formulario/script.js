@@ -58,6 +58,10 @@ app.component('opportunity-resultado-formulario', {
             type: Array,
             default: () => [],
         },
+        dispensadas: {
+            type: Array,
+            default: () => [],
+        },
         // Arquivos de cada questão de documento, por id_questao.
         anexos: {
             type: Object,
@@ -306,6 +310,10 @@ app.component('opportunity-resultado-formulario', {
             return this.questoesSemFonte.some((id) => Number(id) === Number(questao.id_questao));
         },
 
+        isDispensada(questao) {
+            return this.dispensadas.some((id) => Number(id) === Number(questao.id_questao));
+        },
+
         valorAutomatico(questao) {
             return this.respostasAutomaticas?.[questao.id_questao]
                 ?? this.respostasAutomaticas?.[String(questao.id_questao)];
@@ -418,6 +426,7 @@ app.component('opportunity-resultado-formulario', {
         /** O que a tela não deixa responder não aparece como obrigatório. */
         isObrigatoriaNaTela(questao) {
             return questao.requerida
+                && !this.isDispensada(questao)
                 && !['planilha', 'espelho'].includes(this.tipoDoCampo(questao))
                 && !this.isDocumentoIndisponivel(questao);
         },
