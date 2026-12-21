@@ -47,5 +47,7 @@ return [
     'recusa_linha' => i::__('Linha {linha}, coluna {coluna}'),
     'erro_enviar' => i::__('Não foi possível enviar o resultado.'),
     'nada_agendado' => i::__('Nada foi agendado.'),
+    'confirmar_envio' => i::__('O resultado publicado no CultBR não é alterado nem excluído depois. Uma correção sai como retificação, um novo resultado. Confirma o envio?'),
+    'cancelar' => i::__('Cancelar'),
     'recusada_pelo_cultbr' => i::__('Resposta recusada pelo CultBR.'),
 ];

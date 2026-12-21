@@ -10,6 +10,7 @@
 
 $this->import('
     mc-alert
+    mc-confirm-button
     mc-icon
     mc-link
     mc-loading
@@ -102,9 +103,13 @@ $this->import('
         </mc-alert>
 
         <div v-if="!travado" class="resultado-cultbr-card__envio">
-            <button class="button button--primary" :class="{ disabled: !podeEnviar }" :disabled="!podeEnviar" :aria-busy="isEnviando || isEnvioEmAndamento" @click="enviar">
-                {{ rotuloDoEnvio }}
-            </button>
+            <mc-confirm-button :title="rotuloDoEnvio" :message="translateMessage('confirmar_envio')" :yes="rotuloDoEnvio" :no="translateMessage('cancelar')" @confirm="enviar">
+                <template #button="{ open }">
+                    <button class="button button--primary" :class="{ disabled: !podeEnviar }" :disabled="!podeEnviar" :aria-busy="isEnviando || isEnvioEmAndamento" @click="open()">
+                        {{ rotuloDoEnvio }}
+                    </button>
+                </template>
+            </mc-confirm-button>
         </div>
     </div>
 </div>
