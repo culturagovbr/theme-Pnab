@@ -43,6 +43,17 @@ app.component('opportunity-resultado-tabela', {
             return Number((this.isSimples ? this.config.tabela.minLinhas : this.config.minRows) ?? 1);
         },
 
+        /** Valor das células que o formulário fixa, por linha. */
+        linhasFixas() {
+            const linhas = this.isSimples ? this.config.tabela.linhas ?? [] : [];
+
+            return linhas.map((linha) => Object.fromEntries(
+                Object.entries(linha.celulas ?? {})
+                    .filter(([, celula]) => celula?.fixado)
+                    .map(([coluna, celula]) => [coluna, celula.valor ?? null]),
+            ));
+        },
+
         maxLinhas() {
             return (this.isSimples ? this.config.tabela.maxLinhas : this.config.maxRows) ?? null;
         },
@@ -79,6 +90,10 @@ app.component('opportunity-resultado-tabela', {
         linhasExibidas() {
             if (this.isComissao) {
                 return this.linhas;
+            }
+
+            if (!this.linhas.length && this.linhasFixas.length) {
+                return this.linhasFixas.map((fixadas) => ({ ...fixadas }));
             }
 
             const emBranco = Math.max(0, this.minLinhas - this.linhas.length);
@@ -196,8 +211,8 @@ app.component('opportunity-resultado-tabela', {
             return coluna.somenteLeitura || (this.isComissao && coluna.id !== 'vinculo');
         },
 
-        campo(coluna) {
-            if (coluna.formula || this.isFixa(coluna)) {
+        campo(coluna, indice) {
+            if (coluna.formula || this.isFixa(coluna) || coluna.id in (this.linhasFixas[indice] ?? {})) {
                 return 'fixo';
             }
 
