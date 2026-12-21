@@ -270,7 +270,7 @@ app.component('opportunity-resultado-formulario', {
             const tipo = questao.tipo_questao;
 
             if (this.isAutomatica(questao)) {
-                return FORMULARIO_TIPOS_DE_TABELA.includes(tipo) ? 'tabela-automatica' : 'texto-automatico';
+                return 'texto-automatico';
             }
 
             if (questao.somente_leitura) {
@@ -315,7 +315,7 @@ app.component('opportunity-resultado-formulario', {
         campoLargo(questao) {
             const tipo = this.tipoDoCampo(questao);
 
-            return ['textarea', 'escolha', 'tabela', 'tabela-automatica', 'documento', 'planilha', 'desconhecido'].includes(tipo);
+            return ['textarea', 'escolha', 'tabela', 'documento', 'planilha', 'desconhecido'].includes(tipo);
         },
 
         automaticoFormatado(questao) {
