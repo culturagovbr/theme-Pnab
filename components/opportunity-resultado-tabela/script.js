@@ -59,7 +59,7 @@ app.component('opportunity-resultado-tabela', {
         },
 
         podeAdicionar() {
-            if (this.isComissao) {
+            if (this.isComissao || (this.isSimples && this.config.tabela.permitirNovasLinhas === false)) {
                 return false;
             }
 
