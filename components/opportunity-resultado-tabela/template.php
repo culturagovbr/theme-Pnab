@@ -41,6 +41,12 @@ $this->import('
                 </td>
             </tr>
         </tbody>
+        <tfoot v-if="rodape">
+            <tr>
+                <td v-for="(celula, indice) in rodape" :key="colunas[indice].id">{{ celula }}</td>
+                <td v-if="podeRemover"></td>
+            </tr>
+        </tfoot>
     </table>
 
     <button v-if="podeAdicionar" type="button" class="button button--sm button--secondary" :disabled="isNoLimite" @click="adicionar">

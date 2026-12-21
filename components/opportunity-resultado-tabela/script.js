@@ -76,6 +76,24 @@ app.component('opportunity-resultado-tabela', {
 
             return [...this.linhas, ...Array.from({ length: emBranco }, () => ({}))];
         },
+
+        rodape() {
+            const celulas = this.isSimples ? this.config.tabela.linhaRodape?.celulas : null;
+
+            if (!celulas) {
+                return null;
+            }
+
+            return this.colunas.map((coluna) => {
+                const celula = celulas[coluna.id];
+
+                if (celula?.tipo === 'texto') {
+                    return celula.texto ?? '';
+                }
+
+                return celula?.tipo === 'valor' ? this.formatar(coluna, this.soma(coluna)) : '';
+            });
+        },
     },
 
     methods: {
@@ -140,6 +158,12 @@ app.component('opportunity-resultado-tabela', {
 
         valorDaCelula(coluna, linha) {
             return coluna.formula ? this.calculado(coluna, linha) : linha[coluna.id];
+        },
+
+        soma(coluna) {
+            const total = this.linhasExibidas.reduce((acumulado, linha) => acumulado + (Number(this.valorDaCelula(coluna, linha)) || 0), 0);
+
+            return Math.round(total * 100) / 100;
         },
 
         formatar(coluna, valor) {

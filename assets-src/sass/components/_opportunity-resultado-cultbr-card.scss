@@ -452,6 +452,12 @@
             }
         }
 
+        tfoot td {
+            padding: size(8);
+            font-weight: 700;
+            border-top: 1px solid var(--mc-gray-300, #ccc);
+        }
+
         &-remover {
             white-space: nowrap;
         }
