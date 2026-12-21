@@ -1,6 +1,6 @@
 /**
  * Card "Cadastrar Resultado" da Configuração de fases: parece uma fase, mas é a porta do
- * formulário de resultado do CultBR. Consome GET/POST aldirblanc/resultadoFormulario.
+ * formulário de resultado do CultBR. Consome GET/POST aldirblanc/resultadoFormulario e GET resultadoUltimoEnvio.
  */
 
 /** Estados devolvidos pelo endpoint; sem-formulario esconde o card por regra de negócio. */
@@ -328,7 +328,32 @@ app.component('opportunity-resultado-cultbr-card', {
         },
 
         /** Atualiza a situação sem tocar no que o gestor está digitando. */
+        /** Em andamento, relê só o último envio; o formulário inteiro só quando o envio tem desfecho. */
         async relerSituacao() {
+            try {
+                const url = this.api.createUrl('resultadoUltimoEnvio', { opportunityId: this.entity.id });
+                const response = await this.api.GET(url);
+                const body = await response.json();
+
+                if (response.ok && RESULTADO_ENVIO_EM_ANDAMENTO.includes(body.ultimoEnvio?.situacao)) {
+                    this.ultimoEnvio = body.ultimoEnvio;
+                    this.agendarReleitura();
+                    return;
+                }
+
+                if (response.ok) {
+                    await this.relerFormulario();
+                    return;
+                }
+            } catch (error) {
+                console.error(error);
+            }
+
+            // A releitura que falhou não encerra o acompanhamento.
+            this.agendarReleitura();
+        },
+
+        async relerFormulario() {
             try {
                 const url = this.api.createUrl('resultadoFormulario', { opportunityId: this.entity.id });
                 const response = await this.api.GET(url);
@@ -342,7 +367,6 @@ app.component('opportunity-resultado-cultbr-card', {
                 console.error(error);
             }
 
-            // A releitura que falhou não encerra o acompanhamento.
             this.agendarReleitura();
         },
 
