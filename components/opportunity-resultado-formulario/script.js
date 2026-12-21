@@ -62,6 +62,11 @@ app.component('opportunity-resultado-formulario', {
             type: Array,
             default: () => [],
         },
+        // Dado do edital no Mapas, por id_questao: só exibido, nunca vira resposta.
+        espelhos: {
+            type: Object,
+            default: () => ({}),
+        },
         // Arquivos de cada questão de documento, por id_questao.
         anexos: {
             type: Object,

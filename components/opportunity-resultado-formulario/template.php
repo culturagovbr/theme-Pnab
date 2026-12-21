@@ -44,7 +44,9 @@ $this->import('
                 </label>
                 <small v-if="questao.descricao" class="field__description">{{ questao.descricao }}</small>
 
-                <p v-if="tipoDoCampo(questao) === 'espelho'" class="resultado-formulario__espelho">{{ valorDe(questao) ?? translateMessage('espelho') }}</p>
+                <p v-if="tipoDoCampo(questao) === 'espelho' && espelhos[questao.id_questao]" class="resultado-formulario__espelho"><small>{{ translateMessage('dado_do_edital') }}</small> {{ espelhos[questao.id_questao] }}</p>
+
+                <p v-else-if="tipoDoCampo(questao) === 'espelho'" class="resultado-formulario__espelho">{{ valorDe(questao) ?? translateMessage('espelho') }}</p>
 
                 <div v-else-if="tipoDoCampo(questao) === 'número'" class="field__input">
                     <input type="number" :id="'resultado-questao-' + questao.id_questao" :value="numeroDe(questao)" :min="minimoDe(questao)" :max="questao.valor_maximo ?? undefined" :step="passoDe(questao)" :placeholder="questao.placeholder ?? ''" @input="definirTexto(questao, $event.target.value)">
