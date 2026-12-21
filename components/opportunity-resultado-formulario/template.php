@@ -55,7 +55,7 @@ $this->import('
                 </div>
 
                 <div v-else-if="tipoDoCampo(questao) === 'data'" class="field__input">
-                    <input type="date" :id="'resultado-questao-' + questao.id_questao" :value="valorDe(questao) ?? ''" @input="definirTexto(questao, $event.target.value)">
+                    <input type="date" :id="'resultado-questao-' + questao.id_questao" :value="valorDe(questao) ?? ''" :min="questao.config?.dataMinima ?? undefined" :max="questao.config?.dataMaxima ?? undefined" @input="definirTexto(questao, $event.target.value)">
                 </div>
 
                 <div v-else-if="tipoDoCampo(questao) === 'textarea'" class="field__input">
