@@ -49,6 +49,8 @@ $this->import('
         </tfoot>
     </table>
 
+    <p v-if="isComissao && !linhas.length" class="field__error">{{ translateMessage('comissao_sem_avaliadores') }}</p>
+
     <button v-if="podeAdicionar" type="button" class="button button--sm button--secondary" :disabled="isNoLimite" @click="adicionar">
         {{ rotuloAdicionar }}
     </button>
