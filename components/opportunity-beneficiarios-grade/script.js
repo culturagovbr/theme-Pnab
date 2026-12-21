@@ -41,6 +41,7 @@ app.component('opportunity-beneficiarios-grade', {
             selectedRanges: [],
             celulasPorId: {},
             pendenciasPorId: {},
+            recusasPorId: {},
             editando: null,
             selecionados: [],
             editadas: {},
@@ -329,8 +330,18 @@ app.component('opportunity-beneficiarios-grade', {
             return this.naoGravadas[entity.id]?.[coluna.coluna] ?? null;
         },
 
+        recusaDe(entity, coluna) {
+            const motivo = this.recusasPorId[entity.id]?.[coluna.coluna];
+
+            return motivo === undefined ? null : this.translateMessage('recusada_pelo_cultbr').replace(':motivo', motivo);
+        },
+
+        motivoDe(entity, coluna) {
+            return this.naoGravadaDe(entity, coluna) ?? this.recusaDe(entity, coluna) ?? this.pendenciaDe(entity, coluna);
+        },
+
         dicaDaCelula(entity, coluna) {
-            return this.pendenciaDe(entity, coluna) ?? coluna.condicao ?? this.translateMessage('editar');
+            return this.recusaDe(entity, coluna) ?? this.pendenciaDe(entity, coluna) ?? coluna.condicao ?? this.translateMessage('editar');
         },
 
         isCompleta(entity) {
@@ -450,6 +461,9 @@ app.component('opportunity-beneficiarios-grade', {
 
             const id = entity.id;
             this.celulasPorId[id] = { ...this.celulasDe(entity), [coluna.coluna]: { valor, fonte: 'gestor' } };
+            if (this.recusasPorId[id]) {
+                delete this.recusasPorId[id][coluna.coluna];
+            }
             this.editadas[id] = { ...(this.paraRegravar[id] ?? {}), ...(this.editadas[id] ?? {}), [coluna.coluna]: valor };
             delete this.paraRegravar[id];
 
@@ -556,6 +570,7 @@ app.component('opportunity-beneficiarios-grade', {
             const naoGravadas = Object.entries(this.paraRegravar[registrationId] ?? {}).map(([coluna, valor]) => [coluna, { valor, fonte: 'gestor' }]);
             this.celulasPorId[registrationId] = { ...(linha.celulas ?? {}), ...Object.fromEntries(naoGravadas) };
             this.pendenciasPorId[registrationId] = linha.pendencias ?? {};
+            this.recusasPorId[registrationId] = linha.recusas ?? {};
         },
     },
 });

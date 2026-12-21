@@ -19,4 +19,5 @@ return [
     'salvando' => i::__('Salvando…'),
     'salvo' => i::__('Salvo'),
     'nao_gravado' => i::__('Não gravado'),
+    'recusada_pelo_cultbr' => i::__('Recusado pelo CultBR: :motivo'),
 ];

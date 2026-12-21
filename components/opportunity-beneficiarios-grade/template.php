@@ -68,7 +68,7 @@ $this->import('
         </template>
 
         <template v-for="coluna in colunas" #[coluna.coluna]="{entity}" :key="coluna.coluna">
-            <div v-if="editandoCelula(entity, coluna)" class="field beneficiarios-grade__campo" :class="{ 'beneficiarios-grade__campo--pendente': pendenciaDe(entity, coluna) }">
+            <div v-if="editandoCelula(entity, coluna)" class="field beneficiarios-grade__campo" :class="{ 'beneficiarios-grade__campo--pendente': recusaDe(entity, coluna) || pendenciaDe(entity, coluna) }">
                 <div class="field__input">
                     <mc-select v-if="coluna.tipo === 'lista'" class="beneficiarios-grade__selecao" :default-value="valorCru(entity, coluna)" :placeholder="coluna.nome" @change-option="definirSelecaoUnica(entity, coluna, $event)">
                         <option value="">&mdash;</option>
@@ -81,10 +81,10 @@ $this->import('
                 </div>
             </div>
 
-            <span v-else class="beneficiarios-grade__valor" :class="{ 'beneficiarios-grade__valor--pendente': pendenciaDe(entity, coluna) || naoGravadaDe(entity, coluna), 'beneficiarios-grade__valor--inteiro': !isLista(coluna) && coluna.tipo !== 'texto' }" tabindex="0" role="button" :title="dicaDaCelula(entity, coluna)" @click="abrirEdicao(entity, coluna, $event)" @focus="abrirEdicao(entity, coluna, $event)">
+            <span v-else class="beneficiarios-grade__valor" :class="{ 'beneficiarios-grade__valor--pendente': motivoDe(entity, coluna), 'beneficiarios-grade__valor--inteiro': !isLista(coluna) && coluna.tipo !== 'texto' }" tabindex="0" role="button" :title="dicaDaCelula(entity, coluna)" @click="abrirEdicao(entity, coluna, $event)" @focus="abrirEdicao(entity, coluna, $event)">
                 {{ valorExibido(entity, coluna) || '—' }}
             </span>
-            <small v-if="naoGravadaDe(entity, coluna) || pendenciaDe(entity, coluna)" class="field__error beneficiarios-grade__motivo" role="alert">{{ naoGravadaDe(entity, coluna) || pendenciaDe(entity, coluna) }}</small>
+            <small v-if="motivoDe(entity, coluna)" class="field__error beneficiarios-grade__motivo" role="alert">{{ motivoDe(entity, coluna) }}</small>
         </template>
     </entity-table>
 </div>
