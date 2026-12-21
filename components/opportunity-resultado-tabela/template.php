@@ -8,7 +8,7 @@
 use MapasCulturais\i;
 
 $this->import('
-    mc-currency-input
+    opportunity-resultado-celula
 ');
 ?>
 <div class="resultado-formulario__tabela">
@@ -25,16 +25,8 @@ $this->import('
         <tbody>
             <tr v-for="(linha, indice) in linhasExibidas" :key="indice">
                 <td v-for="coluna in colunas" :key="coluna.id">
-                    <span v-if="campo(coluna, indice) === 'fixo'">{{ exibicao(coluna, linha) }}</span>
-                    <input v-else-if="campo(coluna, indice) === 'numero'" type="number" :aria-label="coluna.nome" :min="coluna.minimo ?? undefined" :max="coluna.maximo ?? undefined" :placeholder="coluna.placeholder" :value="valorDe(coluna, linha)" @input="definir(indice, coluna, $event.target.value)">
-                    <mc-currency-input v-else-if="campo(coluna, indice) === 'moeda'" :aria-label="coluna.nome" :model-value="moedaDe(coluna, linha)" @input="esvaziaSemDigito" @update:model-value="definir(indice, coluna, $event)"></mc-currency-input>
-                    <select v-else-if="campo(coluna, indice) === 'lista'" :aria-label="coluna.nome" :value="valorDe(coluna, linha)" @change="definir(indice, coluna, $event.target.value)">
-                        <option value=""><?php i::_e('Selecione') ?></option>
-                        <option v-for="opcao in coluna.opcoes" :key="opcao" :value="opcao">{{ opcao }}</option>
-                    </select>
-                    <input v-else-if="campo(coluna, indice) === 'texto' && mascaraDe(coluna)" v-maska :data-maska="mascaraDe(coluna)" type="text" :aria-label="coluna.nome" :placeholder="coluna.placeholder" :value="valorDe(coluna, linha)" @input="definir(indice, coluna, $event.target.value)">
-                    <input v-else-if="campo(coluna, indice) === 'texto'" type="text" :aria-label="coluna.nome" :maxlength="coluna.limite ?? undefined" :placeholder="coluna.placeholder" :value="valorDe(coluna, linha)" @input="definir(indice, coluna, $event.target.value)">
-                    <span v-else class="field__error">{{ translateMessage('coluna_desconhecida', { tipo: coluna.tipo }) }}</span>
+                    <opportunity-resultado-celula v-if="isEditavelNaLinha(coluna, indice)" :coluna="coluna" :valor="linha[coluna.id] ?? null" @definir="definir(indice, coluna, $event)"></opportunity-resultado-celula>
+                    <span v-else>{{ exibicao(coluna, linha) }}</span>
                 </td>
                 <td v-if="podeRemover" class="resultado-formulario__tabela-remover">
                     <button type="button" class="button button--sm button--text" @click="remover(indice)"><?php i::_e('Remover') ?></button>

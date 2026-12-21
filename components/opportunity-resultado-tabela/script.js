@@ -211,56 +211,28 @@ app.component('opportunity-resultado-tabela', {
             return coluna.somenteLeitura || (this.isComissao && coluna.id !== 'vinculo');
         },
 
-        campo(coluna, indice) {
-            if (coluna.formula || this.isFixa(coluna) || coluna.id in (this.linhasFixas[indice] ?? {})) {
-                return 'fixo';
-            }
-
-            return {
-                text: 'texto', number: 'numero', currency: 'moeda', dropdown: 'lista', escolha_unica: 'lista',
-            }[coluna.tipo] ?? 'desconhecido';
-        },
-
-        mascaraDe(coluna) {
-            return resultadoMascara(coluna.mascara);
+        isEditavelNaLinha(coluna, indice) {
+            return !coluna.formula && !this.isFixa(coluna) && !(coluna.id in (this.linhasFixas[indice] ?? {}));
         },
 
         exibicao(coluna, linha) {
             return this.formatar(coluna, this.valorDaCelula(coluna, linha));
         },
 
-        valorDe(coluna, linha) {
-            return linha[coluna.id] ?? '';
-        },
-
-        moedaDe(coluna, linha) {
-            const valor = linha[coluna.id];
-
-            return valor === null || valor === undefined || valor === '' ? null : Number(valor);
-        },
-
-        // o campo de moeda lê texto sem dígito como zero
-        esvaziaSemDigito(event) {
-            if (!/\d/.test(event.target.value)) {
-                event.target.value = '';
-            }
-        },
-
         definir(indice, coluna, valor) {
-            const novo = valor === '' ? null : valor;
-
-            if ((this.linhasExibidas[indice][coluna.id] ?? null) === novo) {
+            if ((this.linhasExibidas[indice][coluna.id] ?? null) === valor) {
                 return;
             }
 
             const linhas = this.linhasExibidas.map((linha) => ({ ...linha }));
-            linhas[indice][coluna.id] = novo;
+            linhas[indice][coluna.id] = valor;
             this.$emit('definir', linhas);
         },
 
         adicionar() {
             this.$emit('definir', [...this.linhasExibidas, {}]);
         },
+
 
         remover(indice) {
             this.$emit('definir', this.linhasExibidas.filter((_, i) => i !== indice));
