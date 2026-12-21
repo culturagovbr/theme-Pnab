@@ -359,7 +359,7 @@ app.component('opportunity-resultado-cultbr-card', {
         async relerFormulario() {
             try {
                 const url = this.api.createUrl('resultadoFormulario', { opportunityId: this.entity.id });
-                const response = await this.api.GET(url);
+                const response = await this.enfileirar(() => this.api.GET(url));
                 const body = await response.json();
 
                 if (response.ok) {
@@ -420,11 +420,15 @@ app.component('opportunity-resultado-cultbr-card', {
             this.$refs.formulario?.salvar();
         },
 
-        /** Respostas e arquivos gravam o mesmo registro no servidor: uma gravação por vez. */
-        gravar(url, dados) {
-            const resposta = this.gravacao.then(() => this.api.POST(url, dados));
+        /** Respostas, arquivos e a releitura do formulário passam pela mesma fila: um pedido por vez. */
+        enfileirar(pedido) {
+            const resposta = this.gravacao.then(pedido);
             this.gravacao = resposta.catch(() => {});
             return resposta;
+        },
+
+        gravar(url, dados) {
+            return this.enfileirar(() => this.api.POST(url, dados));
         },
 
         anexar(questao, arquivo) {
