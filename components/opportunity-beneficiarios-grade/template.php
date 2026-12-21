@@ -74,13 +74,14 @@ $this->import('
                         <option value="">&mdash;</option>
                         <option v-for="opcao in coluna.opcoes" :key="opcao" :value="opcao">{{ opcao }}</option>
                     </mc-select>
+                    <mc-multiselect v-else-if="coluna.tipo === 'lista_multipla'" class="beneficiarios-grade__selecao" :model="selecionados" :items="coluna.opcoes" :placeholder="valorExibido(entity, coluna) || coluna.nome" preserve-order hide-filter hide-button @selected="definirSelecaoMultipla(entity, coluna)" @removed="definirSelecaoMultipla(entity, coluna)"></mc-multiselect>
                     <mc-currency-input v-else-if="coluna.tipo === 'monetario'" :model-value="numero(valorCru(entity, coluna))" @input="esvaziaSemDigito" @update:model-value="definirCelula(entity, coluna, $event)" @blur="encerrarEdicao" @keydown.enter.prevent="confirmarCelula(entity, coluna, $event)"></mc-currency-input>
                     <input v-else-if="coluna.tipo === 'cep'" v-maska data-maska="#####-###" type="text" inputmode="numeric" :value="valorExibido(entity, coluna)" @change="definirCelula(entity, coluna, $event.target.value)" @blur="encerrarEdicao" @keydown.enter.prevent="confirmarCelula(entity, coluna, $event)" @keydown.escape="encerrarEdicao">
                     <input v-else type="text" :value="valorExibido(entity, coluna)" @change="definirCelula(entity, coluna, $event.target.value)" @blur="encerrarEdicao" @keydown.enter.prevent="confirmarCelula(entity, coluna, $event)" @keydown.escape="encerrarEdicao">
                 </div>
             </div>
 
-            <span v-else class="beneficiarios-grade__valor" :class="{ 'beneficiarios-grade__valor--pendente': pendenciaDe(entity, coluna) || naoGravadaDe(entity, coluna), 'beneficiarios-grade__valor--inteiro': coluna.tipo !== 'lista' && coluna.tipo !== 'texto' }" tabindex="0" role="button" :title="dicaDaCelula(entity, coluna)" @click="abrirEdicao(entity, coluna, $event)" @focus="abrirEdicao(entity, coluna, $event)">
+            <span v-else class="beneficiarios-grade__valor" :class="{ 'beneficiarios-grade__valor--pendente': pendenciaDe(entity, coluna) || naoGravadaDe(entity, coluna), 'beneficiarios-grade__valor--inteiro': !isLista(coluna) && coluna.tipo !== 'texto' }" tabindex="0" role="button" :title="dicaDaCelula(entity, coluna)" @click="abrirEdicao(entity, coluna, $event)" @focus="abrirEdicao(entity, coluna, $event)">
                 {{ valorExibido(entity, coluna) || '—' }}
             </span>
             <small v-if="naoGravadaDe(entity, coluna) || pendenciaDe(entity, coluna)" class="field__error beneficiarios-grade__motivo" role="alert">{{ naoGravadaDe(entity, coluna) || pendenciaDe(entity, coluna) }}</small>

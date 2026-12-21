@@ -11,6 +11,7 @@ const LARGURA_POR_TIPO = {
     cep: '120px',
     monetario: '150px',
     lista: '240px',
+    lista_multipla: '240px',
 };
 
 app.component('opportunity-beneficiarios-grade', {
@@ -41,6 +42,7 @@ app.component('opportunity-beneficiarios-grade', {
             celulasPorId: {},
             pendenciasPorId: {},
             editando: null,
+            selecionados: [],
             editadas: {},
             naoGravadas: {},
             paraRegravar: {},
@@ -66,6 +68,7 @@ app.component('opportunity-beneficiarios-grade', {
     beforeUnmount() {
         window.removeEventListener('beforeunload', this.gravarAntesDeSair);
         window.removeEventListener('pagehide', this.retirarMarca);
+        document.removeEventListener('mousedown', this.encerrarAoSairDaLista);
         this.gravarPendentes();
         this.retirarMarca();
     },
@@ -265,6 +268,7 @@ app.component('opportunity-beneficiarios-grade', {
             }
 
             this.editando = { id: entity.id, coluna: coluna.coluna };
+            this.selecionados = this.valoresDaLista(entity, coluna);
 
             const celula = evento.currentTarget.closest('td');
             this.$nextTick(() => {
@@ -274,12 +278,28 @@ app.component('opportunity-beneficiarios-grade', {
                     return;
                 }
 
+                if (coluna.tipo === 'lista_multipla') {
+                    document.addEventListener('mousedown', this.encerrarAoSairDaLista);
+                    celula?.querySelector('.mc-multiselect__input')?.focus();
+                    return;
+                }
+
                 celula?.querySelector('input')?.focus();
             });
         },
 
         encerrarEdicao() {
             this.editando = null;
+        },
+
+        /** O multiselect fecha no clique de fora sem emitir nada, e a célula ficaria aberta. */
+        encerrarAoSairDaLista(evento) {
+            if (evento.target.closest('.mc-multiselect, .mc-multiselect__content')) {
+                return;
+            }
+
+            document.removeEventListener('mousedown', this.encerrarAoSairDaLista);
+            this.encerrarEdicao();
         },
 
         /** Enter grava na hora: esperar o autosave de cada célula atrasa quem preenche a linha inteira. */
@@ -294,7 +314,11 @@ app.component('opportunity-beneficiarios-grade', {
         },
 
         isTexto(coluna) {
-            return coluna.tipo !== 'lista' && coluna.tipo !== 'monetario';
+            return !this.isLista(coluna) && coluna.tipo !== 'monetario';
+        },
+
+        isLista(coluna) {
+            return coluna.tipo === 'lista' || coluna.tipo === 'lista_multipla';
         },
 
         pendenciaDe(entity, coluna) {
@@ -372,6 +396,17 @@ app.component('opportunity-beneficiarios-grade', {
             clearTimeout(this.timeouts[entity.id]);
             this.salvarLinha(entity.id);
             this.encerrarEdicao();
+        },
+
+        /** Lista vazia limpa a célula, que volta ao valor da ficha. */
+        definirSelecaoMultipla(entity, coluna) {
+            this.definirCelula(entity, coluna, this.selecionados.length ? [...this.selecionados] : '');
+        },
+
+        valoresDaLista(entity, coluna) {
+            const valor = this.celulasDe(entity)[coluna.coluna]?.valor;
+
+            return Array.isArray(valor) ? [...valor] : [];
         },
 
         /** O que vai para dentro da lista é o valor como está; um que não é opção deixa a lista sem escolha. */
