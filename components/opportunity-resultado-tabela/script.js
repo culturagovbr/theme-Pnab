@@ -28,6 +28,11 @@ app.component('opportunity-resultado-tabela', {
             return Boolean(this.config.tabela);
         },
 
+        /** A comissão espelha os avaliadores do edital: só o vínculo é do gestor. */
+        isComissao() {
+            return String(this.questao.tag ?? '').includes('comissao_avaliadora');
+        },
+
         colunas() {
             return this.isSimples
                 ? (this.config.tabela.colunas ?? []).map(this.colunaSimples)
@@ -43,12 +48,20 @@ app.component('opportunity-resultado-tabela', {
         },
 
         podeAdicionar() {
+            if (this.isComissao) {
+                return false;
+            }
+
             const acoes = this.isSimples ? this.config.tabela.acoesPermitidas : this.config.actions;
 
             return this.permite(acoes, ['adicionar', 'create']);
         },
 
         podeRemover() {
+            if (this.isComissao) {
+                return false;
+            }
+
             const acoes = this.isSimples ? this.config.tabela.acoesPermitidas : this.config.actions;
 
             return this.permite(acoes, ['excluir', 'delete']);
@@ -64,6 +77,10 @@ app.component('opportunity-resultado-tabela', {
 
         /** O mínimo de linhas já aparece em branco para preencher. */
         linhasExibidas() {
+            if (this.isComissao) {
+                return this.linhas;
+            }
+
             const emBranco = Math.max(0, this.minLinhas - this.linhas.length);
 
             return [...this.linhas, ...Array.from({ length: emBranco }, () => ({}))];
@@ -176,7 +193,7 @@ app.component('opportunity-resultado-tabela', {
         },
 
         isFixa(coluna) {
-            return coluna.somenteLeitura;
+            return coluna.somenteLeitura || (this.isComissao && coluna.id !== 'vinculo');
         },
 
         campo(coluna) {
