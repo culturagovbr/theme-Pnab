@@ -292,6 +292,7 @@ app.component('opportunity-beneficiarios-grade', {
         },
 
         encerrarEdicao() {
+            document.removeEventListener('mousedown', this.encerrarAoSairDaLista);
             this.editando = null;
         },
 
@@ -301,7 +302,6 @@ app.component('opportunity-beneficiarios-grade', {
                 return;
             }
 
-            document.removeEventListener('mousedown', this.encerrarAoSairDaLista);
             this.encerrarEdicao();
         },
 
