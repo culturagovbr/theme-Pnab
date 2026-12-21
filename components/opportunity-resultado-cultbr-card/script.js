@@ -330,7 +330,6 @@ app.component('opportunity-resultado-cultbr-card', {
             return body.estrutura?.id_formulario_versao !== this.estrutura?.id_formulario_versao;
         },
 
-        /** Atualiza a situação sem tocar no que o gestor está digitando. */
         /** Em andamento, relê só o último envio; o formulário inteiro só quando o envio tem desfecho. */
         async relerSituacao() {
             try {
