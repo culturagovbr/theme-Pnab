@@ -110,6 +110,8 @@ app.component('opportunity-resultado-cultbr-card', {
             pendentesNoPedido: 0,
             salvoEm: null,
             pendingSave: null,
+            respostasEmGravacao: null,
+            questoesNaFila: [],
             falhaAoSalvar: null,
             respostasNaoGravadas: {},
         };
@@ -286,6 +288,7 @@ app.component('opportunity-resultado-cultbr-card', {
             this.ultimoEnvio = body.ultimoEnvio ?? null;
             this.errosFormulario = body.erros ?? {};
             this.respostasGravadas = body.respostas ?? null;
+            this.questoesNaFila = Object.keys({ ...this.respostasEmGravacao, ...this.pendingSave });
             this.revisao = body.revisao ?? null;
             this.agendarReleitura();
         },
@@ -484,6 +487,7 @@ app.component('opportunity-resultado-cultbr-card', {
 
         async gravarRespostas(valores) {
             this.isSaving = true;
+            this.respostasEmGravacao = valores;
 
             try {
                 const url = this.api.createUrl('resultadoFormulario', {});
@@ -492,6 +496,7 @@ app.component('opportunity-resultado-cultbr-card', {
                     id_formulario_versao: this.estrutura.id_formulario_versao,
                     respostas: valores,
                 });
+                this.respostasEmGravacao = null;
                 const body = await response.json().catch(() => ({}));
 
                 if (!response.ok) {
@@ -516,6 +521,7 @@ app.component('opportunity-resultado-cultbr-card', {
                 this.registrarFalha(valores);
             } finally {
                 this.isSaving = false;
+                this.respostasEmGravacao = null;
 
                 if (this.pendingSave) {
                     const pendente = this.pendingSave;

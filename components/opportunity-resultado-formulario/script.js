@@ -50,6 +50,11 @@ app.component('opportunity-resultado-formulario', {
             type: Object,
             default: () => ({}),
         },
+        // Questões com gravação ainda por responder: a resposta de agora não é a última delas.
+        naFila: {
+            type: Array,
+            default: () => [],
+        },
         respostasAutomaticas: {
             type: Object,
             default: () => ({}),
@@ -464,7 +469,7 @@ app.component('opportunity-resultado-formulario', {
                 const anterior = this.doServidor[id] ?? formularioJson(null);
                 const aCaminho = (this.gravados[id] ?? formularioJson(null)) !== anterior;
 
-                if (nova === anterior || aCaminho || pendentes.includes(id)) {
+                if (nova === anterior || aCaminho || pendentes.includes(id) || this.naFila.includes(id)) {
                     continue;
                 }
 

@@ -65,6 +65,7 @@ $this->import('
             :respostas="respostas"
             :respostas-gravadas="respostasGravadas"
             :nao-gravadas="respostasNaoGravadas"
+            :na-fila="questoesNaFila"
             :respostas-automaticas="respostasAutomaticas"
             :questoes-sem-fonte="questoesSemFonte"
             :dispensadas="dispensadas"
