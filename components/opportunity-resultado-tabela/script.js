@@ -92,6 +92,14 @@ app.component('opportunity-resultado-tabela', {
                 maximo: coluna.valorMaximo ?? null,
                 mascara: coluna.mascara ?? null,
                 placeholder: coluna.placeholder ?? '',
+                formula: coluna.tipo === 'formula' ? this.formulaSimples(coluna.formula) : null,
+            };
+        },
+
+        formulaSimples(formula) {
+            return {
+                operandos: (formula?.operandos ?? []).map((operando) => operando.coluna),
+                monetaria: Boolean(formula?.formatarMonetario),
             };
         },
 
@@ -109,7 +117,41 @@ app.component('opportunity-resultado-tabela', {
                 maximo: coluna.max ?? null,
                 mascara: coluna.mask ?? null,
                 placeholder: coluna.placeholder ?? '',
+                formula: typeof coluna.formula === 'string' ? this.formulaEmTexto(coluna.formula, coluna.type) : null,
             };
+        },
+
+        formulaEmTexto(formula, tipo) {
+            const operandos = formula.match(/^\s*(\w+)\s*\*\s*(\w+)\s*$/);
+
+            return { operandos: operandos ? [operandos[1], operandos[2]] : [], monetaria: tipo === 'currency' };
+        },
+
+        /** Produto das duas colunas da linha; sem os dois números, a célula fica vazia. */
+        calculado(coluna, linha) {
+            const fatores = coluna.formula.operandos.map((id) => linha[id]);
+
+            if (fatores.length !== 2 || fatores.some((fator) => fator === null || fator === undefined || fator === '' || isNaN(Number(fator)))) {
+                return null;
+            }
+
+            return Math.round(Number(fatores[0]) * Number(fatores[1]) * 100) / 100;
+        },
+
+        valorDaCelula(coluna, linha) {
+            return coluna.formula ? this.calculado(coluna, linha) : linha[coluna.id];
+        },
+
+        formatar(coluna, valor) {
+            if (valor === null || valor === undefined || valor === '') {
+                return '—';
+            }
+
+            if (coluna.tipo === 'currency' || coluna.formula?.monetaria) {
+                return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+
+            return coluna.tipo === 'number' || coluna.formula ? Number(valor).toLocaleString('pt-BR') : String(valor);
         },
 
         /** Sem a lista de ações, a tabela é livre. */
@@ -122,7 +164,7 @@ app.component('opportunity-resultado-tabela', {
         },
 
         campo(coluna) {
-            if (this.isFixa(coluna)) {
+            if (coluna.formula || this.isFixa(coluna)) {
                 return 'fixo';
             }
 
@@ -136,17 +178,7 @@ app.component('opportunity-resultado-tabela', {
         },
 
         exibicao(coluna, linha) {
-            const valor = linha[coluna.id];
-
-            if (valor === null || valor === undefined || valor === '') {
-                return '—';
-            }
-
-            if (coluna.tipo === 'currency') {
-                return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            }
-
-            return coluna.tipo === 'number' ? Number(valor).toLocaleString('pt-BR') : String(valor);
+            return this.formatar(coluna, this.valorDaCelula(coluna, linha));
         },
 
         valorDe(coluna, linha) {
