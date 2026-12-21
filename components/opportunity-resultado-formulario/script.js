@@ -240,7 +240,7 @@ app.component('opportunity-resultado-formulario', {
         isRegraSuportada(regra) {
             return regra.tipo === 'visibilidade'
                 && JSON.stringify(regra.efeito) === JSON.stringify({ mostrar: true })
-                && ['eq', 'includes'].includes(regra.quando?.operador)
+                && ['eq', 'includes', 'in'].includes(regra.quando?.operador)
                 && this.fonteDe(regra) !== undefined;
         },
 
@@ -257,6 +257,10 @@ app.component('opportunity-resultado-formulario', {
 
             if (regra.quando.operador === 'eq') {
                 return marcado(resposta) === regra.quando.valor;
+            }
+
+            if (regra.quando.operador === 'in') {
+                return Array.isArray(regra.quando.valor) && regra.quando.valor.includes(marcado(resposta));
             }
 
             return Array.isArray(resposta) && resposta.map(marcado).includes(regra.quando.valor);
