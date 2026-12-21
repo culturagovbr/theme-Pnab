@@ -199,6 +199,14 @@ app.component('opportunity-resultado-tabela', {
                 return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             }
 
+            if (Array.isArray(valor)) {
+                return valor.length ? valor.join(', ') : '—';
+            }
+
+            if (coluna.tipo === 'date') {
+                return valor.split('-').reverse().join('/');
+            }
+
             return coluna.tipo === 'number' || coluna.formula ? Number(valor).toLocaleString('pt-BR') : String(valor);
         },
 

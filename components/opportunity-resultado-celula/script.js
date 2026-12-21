@@ -14,7 +14,7 @@ app.component('opportunity-resultado-celula', {
             required: true,
         },
         valor: {
-            type: [String, Number],
+            type: [String, Number, Array],
             default: null,
         },
     },
@@ -23,6 +23,7 @@ app.component('opportunity-resultado-celula', {
         campo() {
             return {
                 text: 'texto', number: 'numero', currency: 'moeda', dropdown: 'lista', escolha_unica: 'lista',
+                multipla_escolha: 'varias', date: 'data',
             }[this.coluna.tipo] ?? 'desconhecido';
         },
 
@@ -32,6 +33,15 @@ app.component('opportunity-resultado-celula', {
 
         moeda() {
             return this.valor === null || this.valor === '' ? null : Number(this.valor);
+        },
+
+        /** As opções da coluna no formato de questão que o campo de escolha lê. */
+        questaoDasOpcoes() {
+            return {
+                id_questao: 'coluna-' + this.coluna.id,
+                tipo_questao: 'múltipla escolha',
+                opcao: { itens: this.coluna.opcoes.map((opcao) => ({ id: opcao, label: opcao })) },
+            };
         },
     },
 
